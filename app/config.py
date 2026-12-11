@@ -41,7 +41,7 @@ class Config:
     ))
     # Las bases en la nube cierran conexiones inactivas: se comprueban antes de usarlas
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
-    SECRET_KEY = os.getenv("SECRET_KEY", CLAVE_SECRETA_DEV)
+    SECRET_KEY = os.getenv("SECRET_KEY") or CLAVE_SECRETA_DEV
     # Cuantos platos puede preparar la cocina "en paralelo" (usado en las estimaciones)
     ESTACIONES_COCINA = int(os.getenv("ESTACIONES_COCINA", "3"))
     # Direccion publica para los QR (ej. http://192.168.1.20:5000 para que el celular del cliente llegue)

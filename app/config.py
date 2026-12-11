@@ -1,4 +1,5 @@
 """Configuracion de la aplicacion (lee variables del archivo .env)."""
+import hashlib
 import os
 import time
 
@@ -17,6 +18,13 @@ def url_base_datos(url: str) -> str:
         if url.startswith(prefijo):
             return "postgresql+psycopg2://" + url[len(prefijo):]
     return url
+
+
+def clave_derivada(url_secreta: str) -> str:
+    """Si no hay SECRET_KEY en la nube, se deriva de la URL de la base (que ya es secreta)."""
+    if not url_secreta:
+        raise RuntimeError("Falta la variable de entorno DATABASE_URL")
+    return hashlib.sha256(f"smartmenu:{url_secreta}".encode()).hexdigest()
 
 
 # Los servidores usan UTC: sin esto el Happy hour y los reportes del dia salen corridos.

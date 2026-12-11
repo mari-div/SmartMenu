@@ -1,7 +1,7 @@
 """Ajustes para publicar en internet (Render y Vercel)."""
 import pytest
 
-from app.config import url_base_datos
+from app.config import clave_derivada, url_base_datos
 from app.extensions import db
 from app.models import Usuario
 from app.seed import sembrar_usuarios
@@ -39,3 +39,10 @@ def test_preparar_nube_exige_claves_antes_de_crear_usuarios(app, monkeypatch):
     resultado = app.test_cli_runner().invoke(args=["preparar-nube"])
     assert resultado.exit_code != 0
     assert Usuario.query.count() == 0
+
+
+def test_la_clave_derivada_es_estable_y_exige_base_de_datos():
+    assert clave_derivada("postgres://a") == clave_derivada("postgres://a")
+    assert clave_derivada("postgres://a") != clave_derivada("postgres://b")
+    with pytest.raises(RuntimeError):
+        clave_derivada("")

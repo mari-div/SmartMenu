@@ -1,8 +1,10 @@
 """SmartMenu: fabrica de la aplicacion Flask."""
+import os
+
 from flask import Flask, jsonify, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .config import CLAVE_SECRETA_DEV, Config
+from .config import CLAVE_SECRETA_DEV, Config, clave_derivada
 from .extensions import db
 
 
@@ -11,7 +13,7 @@ def create_app(config_class=Config) -> Flask:
     app.config.from_object(config_class)
     if app.config["EN_LA_NUBE"]:
         if app.config["SECRET_KEY"] == CLAVE_SECRETA_DEV:
-            raise RuntimeError("Falta la variable de entorno SECRET_KEY")
+            app.config["SECRET_KEY"] = clave_derivada(os.getenv("DATABASE_URL", ""))
         # Render y Vercel van delante como proxy: se leen la IP real y el HTTPS (para los QR)
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     db.init_app(app)

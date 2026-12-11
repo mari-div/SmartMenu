@@ -1,0 +1,23 @@
+# Plano de despliegue para Render. La base de datos es PostgreSQL en Neon (DATABASE_URL).
+services:
+  - type: web
+    name: smartmenu
+    runtime: python
+    plan: free
+    region: virginia
+    branch: despliegue
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app run preparar-nube && gunicorn run:app --workers 1 --threads 8 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CLAVE_ADMIN
+        sync: false
+      - key: CLAVE_MOZO
+        sync: false
+      - key: CLAVE_COCINA
+        sync: false

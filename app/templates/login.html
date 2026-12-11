@@ -26,6 +26,7 @@
       <button class="btn btn-primary btn-block btn-lg" type="submit">Entrar</button>
     </form>
 
+    {% if not config.EN_LA_NUBE %}
     <details class="demo-cred">
       <summary>Usuarios de demostración</summary>
       <table>
@@ -34,6 +35,7 @@
         <tr><td><b>cocina1</b></td><td>cocina123</td><td>Cocina</td></tr>
       </table>
     </details>
+    {% endif %}
   </section>
   <p class="login-pie muted">¿Eres cliente? Escanea el <b>código QR</b> que te entregó tu mozo para seguir tu pedido.</p>
 </div>

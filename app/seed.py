@@ -162,15 +162,19 @@ def sembrar_mesas(cantidad: int = 10) -> int:
     return len(nuevas)
 
 
-def sembrar_usuarios() -> int:
-    """Crea los usuarios de ejemplo (uno por rol, dos mozos). Devuelve cuantos creo."""
+def sembrar_usuarios(claves_por_rol: dict | None = None) -> int:
+    """Crea los usuarios de ejemplo (uno por rol, dos mozos). Devuelve cuantos creo.
+
+    `claves_por_rol` reemplaza las claves de desarrollo (se usa al publicar en internet).
+    """
+    claves_por_rol = claves_por_rol or {}
     existentes = {u.username for u in Usuario.query.all()}
     creados = 0
     for username, nombre, rol, clave in USUARIOS:
         if username in existentes:
             continue
         usuario = Usuario(username=username, nombre=nombre, rol=rol)
-        usuario.set_password(clave)
+        usuario.set_password(claves_por_rol.get(rol, clave))
         db.session.add(usuario)
         creados += 1
     db.session.commit()

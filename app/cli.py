@@ -1,4 +1,6 @@
 """Comandos de terminal:  flask --app run <comando>"""
+import os
+
 import click
 
 from app.extensions import db
@@ -53,6 +55,27 @@ def registrar_comandos(app):
         n = generar_historial(dias=dias)
         click.echo(f"Listo: menú, 10 mesas, usuarios y {n} pedidos simulados.")
         click.echo("Usuarios: admin/admin123 · mozo1/mozo123 · cocina1/cocina123")
+
+    @app.cli.command("preparar-nube")
+    def preparar_nube():
+        """Deja lista la base de datos en internet. No borra nada y se puede repetir."""
+        from analisis.generador import generar_historial
+        from app.models import Pedido, Usuario
+        from app.seed import USUARIOS, sembrar_menu, sembrar_mesas, sembrar_usuarios
+        db.create_all()
+        sembrar_menu()
+        sembrar_mesas(10)
+        existentes = {u.username for u in Usuario.query.all()}
+        if any(u[0] not in existentes for u in USUARIOS):
+            # Las claves de desarrollo estan publicadas en GitHub: en internet no se usan
+            claves = {rol: os.getenv(f"CLAVE_{rol.upper()}", "") for rol in ("admin", "mozo", "cocina")}
+            if any(len(c) < 8 for c in claves.values()):
+                raise click.ClickException(
+                    "Define CLAVE_ADMIN, CLAVE_MOZO y CLAVE_COCINA (mínimo 8 caracteres).")
+            click.echo(f"Usuarios nuevos: {sembrar_usuarios(claves)}")
+        if Pedido.query.first() is None:
+            click.echo(f"Pedidos de demostración: {generar_historial(dias=45)}")
+        click.echo("Base de datos lista.")
 
     @app.cli.command("reporte")
     def reporte():
